@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Truck Fare &amp; Demand Predictor — Bangladesh routes (Demo)</title>
+<meta name="description" content="Estimate a truck fare for Bangladesh routes and see a 7-day demand outlook, with a transparent breakdown of every factor. Rule-based demo with labelled sample data by Yeasin Ahammed — runs in your browser.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f766e'/%3E%3Crect x='8' y='22' width='30' height='20' rx='3' fill='%23fff'/%3E%3Cpath d='M38 30h10l8 8v4H38z' fill='%23fbbf24'/%3E%3Ccircle cx='18' cy='46' r='6' fill='%23fff'/%3E%3Ccircle cx='46' cy='46' r='6' fill='%23fff'/%3E%3C/svg%3E">
+<!-- Google Analytics -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-ZR10JV6SPK"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){dataLayer.push(arguments);}
+  gtag('js', new Date());
+  gtag('config', 'G-ZR10JV6SPK');
+</script>
+<style>
+  :root{
+    --teal:#0f766e; --teal-dark:#115e59; --teal-light:#ccfbf1;
+    --ink:#12211f; --muted:#526663; --line:#cfe3df;
+    --bg:#f2f7f6; --card:#fff; --amber:#b45309; --amber-bg:#fef3c7;
+    --pos:#15803d; --pos-bg:#dcfce7; --neg:#b91c1c; --neg-bg:#fee2e2;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Hind Siliguri","Noto Sans Bengali",sans-serif;background:var(--bg);color:var(--ink);line-height:1.55}
+  header{background:linear-gradient(120deg,#042f2e,var(--teal-dark) 55%,var(--teal));color:#fff;padding:26px 20px 22px}
+  .wrap{max-width:1120px;margin:0 auto}
+  .brand{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+  .logo{width:52px;height:52px;border-radius:14px;background:rgba(255,255,255,.14);display:flex;align-items:center;justify-content:center;flex:0 0 auto}
+  h1{font-size:28px;line-height:1.15}
+  .subtitle{opacity:.92;font-size:15.5px;margin-top:2px}
+  .demo-badge{margin-left:auto;background:var(--amber-bg);color:var(--amber);font-weight:700;font-size:13px;padding:6px 12px;border-radius:999px;white-space:nowrap}
+  main{padding:20px}
+  .layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px;align-items:start}
+  @media(max-width:880px){.layout{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:20px}
+  .card h2{font-size:17px;margin-bottom:6px;color:var(--teal-dark)}
+  .hint{color:var(--muted);font-size:14px;margin-bottom:12px}
+  .chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 4px}
+  .chip{border:1px solid var(--line);background:#eef7f5;color:var(--ink);font:inherit;font-weight:600;font-size:13.5px;padding:8px 12px;border-radius:999px;cursor:pointer;text-align:left}
+  .chip:hover{border-color:var(--teal)}
+  .chip.active{background:var(--teal);color:#fff;border-color:var(--teal)}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+  @media(max-width:560px){.grid2{grid-template-columns:1fr}}
+  label.field-label{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:14.5px;margin:14px 0 6px}
+  label.field-label output{color:var(--muted);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
+  select,input[type="date"]{width:100%;font:inherit;font-size:14.5px;padding:11px 12px;border:1.5px solid var(--line);border-radius:12px;background:#fbfefd}
+  select:focus,input:focus{outline:2px solid var(--teal);border-color:transparent}
+  input[type="range"]{width:100%;accent-color:var(--teal);margin:6px 0 2px}
+  .swap{display:flex;justify-content:center;margin:8px 0 -4px}
+  .swap button{font:inherit;font-weight:700;font-size:13px;border:1.5px solid var(--line);background:#fff;color:var(--teal-dark);border-radius:999px;padding:6px 14px;cursor:pointer}
+  .swap button:hover{border-color:var(--teal)}
+  .privacy{background:var(--pos-bg);color:#14532d;border-radius:12px;padding:10px 14px;font-size:13.5px;margin-top:16px}
+  .fare-box{text-align:center;padding:6px 0 2px}
+  .fare-route{font-weight:700;color:var(--muted);font-size:14px}
+  .fare-num{font-size:52px;font-weight:800;line-height:1.1;color:var(--teal-dark);font-variant-numeric:tabular-nums}
+  .fare-num small{font-size:22px;color:var(--muted);font-weight:700}
+  .fare-range{color:var(--muted);font-size:14px}
+  .demand-pill{display:inline-block;font-weight:700;font-size:13.5px;padding:5px 14px;border-radius:999px;margin-top:10px}
+  .d-low{background:var(--pos-bg);color:var(--pos)}
+  .d-mid{background:var(--amber-bg);color:var(--amber)}
+  .d-high{background:var(--neg-bg);color:var(--neg)}
+  .stats{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px;margin-top:16px}
+  @media(max-width:560px){.stats{grid-template-columns:1fr}}
+  .stat{background:#f2f8f7;border:1px solid var(--line);border-radius:12px;padding:10px 12px;text-align:center}
+  .stat b{display:block;font-size:19px;color:var(--teal-dark);font-variant-numeric:tabular-nums}
+  .stat span{font-size:12.5px;color:var(--muted)}
+  h3.group{font-size:14px;margin:18px 0 8px;color:var(--teal-dark)}
+  table.breakdown{width:100%;border-collapse:collapse;font-size:14px}
+  table.breakdown td{padding:8px 6px;border-bottom:1px solid #e6f0ee;vertical-align:top}
+  table.breakdown td.amt{text-align:right;font-weight:700;font-variant-numeric:tabular-nums;white-space:nowrap}
+  table.breakdown td.why{color:var(--muted);font-size:13px}
+  table.breakdown tr.total td{border-bottom:0;border-top:2px solid var(--teal);font-weight:800;color:var(--teal-dark)}
+  .neg-amt{color:var(--pos)} .pos-amt{color:var(--neg)}
+  .week{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;align-items:end;margin-top:8px}
+  .day{text-align:center}
+  .day .bar-wrap{height:110px;display:flex;align-items:flex-end;justify-content:center}
+  .day .bar{width:100%;max-width:44px;border-radius:8px 8px 3px 3px;background:linear-gradient(180deg,#14b8a6,var(--teal));min-height:8px;transition:height .35s ease}
+  .day.peak .bar{background:linear-gradient(180deg,#f59e0b,#b45309)}
+  .day.sel .bar{outline:3px solid var(--teal-dark);outline-offset:2px}
+  .day .dname{font-size:12.5px;font-weight:700;margin-top:6px}
+  .day .dval{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+  ul.tips{list-style:none;margin-top:4px}
+  ul.tips li{padding:8px 12px;border-radius:10px;background:#f2f8f7;border:1px solid var(--line);font-size:14px;margin-bottom:8px}
+  .formula{background:#042f2e;color:#ccfbf1;border-radius:12px;padding:12px 14px;font-size:13px;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;overflow-x:auto;white-space:pre-wrap;margin-top:8px}
+  .btn{display:inline-block;font:inherit;font-weight:700;font-size:14.5px;padding:11px 18px;border-radius:12px;border:0;cursor:pointer;background:var(--teal);color:#fff;margin-top:14px}
+  .btn:hover{background:var(--teal-dark)}
+  footer{padding:8px 20px 34px;color:var(--muted);font-size:14px;text-align:center}
+  footer a{color:var(--teal-dark);font-weight:600}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap brand">
+    <div class="logo" aria-hidden="true">
+      <svg width="32" height="32" viewBox="0 0 64 64"><rect x="6" y="20" width="30" height="22" rx="3" fill="#fff"/><path d="M36 28h10l10 10v4H36z" fill="#fbbf24"/><circle cx="17" cy="46" r="6" fill="#fff"/><circle cx="46" cy="46" r="6" fill="#fff"/></svg>
+    </div>
+    <div>
+      <h1>Truck Fare &amp; Demand Predictor</h1>
+      <p class="subtitle">Pick a Bangladesh route, truck and date — see an estimated fare, a 7-day demand outlook, and exactly which factors moved the price.</p>
+    </div>
+    <span class="demo-badge">Demo · sample data labelled</span>
+  </div>
+</header>
+
+<main>
+  <div class="wrap layout">
+    <section class="card">
+      <h2>1 · Trip details</h2>
+      <p class="hint">Start with a sample trip, or set your own. Distances and coefficients below are <strong>illustrative sample data</strong>, not real market fares.</p>
+      <div class="chips" id="samples"></div>
+
+      <div class="grid2">
+        <div>
+          <label class="field-label" for="from">From</label>
+          <select id="from"></select>
+        </div>
+        <div>
+          <label class="field-label" for="to">To</label>
+          <select id="to"></select>
+        </div>
+      </div>
+      <div class="swap"><button type="button" id="swap">⇅ Swap direction</button></div>
+
+      <div class="grid2">
+        <div>
+          <label class="field-label" for="truck">Truck type</label>
+          <select id="truck">
+            <option value="pickup">Pickup · 1.5 ton</option>
+            <option value="small">Small truck · 3 ton</option>
+            <option value="medium" selected>Medium truck · 7 ton</option>
+            <option value="large">Large truck · 15 ton</option>
+            <option value="covered">Covered van · 7 ton</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="date">Trip date</label>
+          <input type="date" id="date">
+        </div>
+      </div>
+
+      <label class="field-label" for="load">Load weight <output id="load-out"></output></label>
+      <input type="range" id="load" min="0.2" max="20" step="0.1" value="5">
+
+      <label class="field-label" for="fuel">Diesel price <output id="fuel-out"></output></label>
+      <input type="range" id="fuel" min="80" max="160" step="1" value="109">
+
+      <div class="grid2">
+        <div>
+          <label class="field-label" for="season">Season / event</label>
+          <select id="season">
+            <option value="normal" selected>Normal period</option>
+            <option value="harvest">Harvest season</option>
+            <option value="eid">Before Eid</option>
+            <option value="monsoon">Monsoon / heavy rain</option>
+            <option value="strike">Transport disruption</option>
+          </select>
+        </div>
+        <div>
+          <label class="field-label" for="backhaul">Return load (backhaul)</label>
+          <select id="backhaul">
+            <option value="none" selected>None — returns empty</option>
+            <option value="likely">Likely return load</option>
+            <option value="confirmed">Confirmed return load</option>
+          </select>
+        </div>
+      </div>
+
+      <label class="field-label" for="urgency">Booking urgency</label>
+      <select id="urgency">
+        <option value="planned" selected>Planned — booked 3+ days ahead</option>
+        <option value="tomorrow">Tomorrow</option>
+        <option value="today">Today / urgent</option>
+      </select>
+
+      <p class="privacy"><strong>Private by design:</strong> everything runs in your browser. Nothing you enter is uploaded, stored, or sent anywhere.</p>
+    </section>
+
+    <div>
+      <section class="card">
+        <h2>2 · Predicted fare</h2>
+        <div id="fare-area"></div>
+        <button class="btn" id="copy" type="button">Copy estimate summary</button>
+      </section>
+
+      <section class="card">
+        <h2>3 · Demand outlook — next 7 days from trip date</h2>
+        <p class="hint">Demand index (0–100) for this route and truck type. The outlined bar is your trip date; amber is the week's peak. Sample-data model — see limits below.</p>
+        <div class="week" id="week"></div>
+        <div id="week-note"></div>
+      </section>
+
+      <section class="card">
+        <h2>How the estimate works — and its honest limits</h2>
+        <p class="hint">This demo is a <strong>transparent rule-based model</strong>: hand-set coefficients you can read in the page source, applied in your browser. It is <strong>not trained on real trip data</strong>, does not use any company's live fares, and must not be used to quote a real price.</p>
+        <div class="formula">fare = (base + per-km × distance) × load factor
+       × demand multiplier × urgency × backhaul discount
+       + fuel adjustment vs ৳109/litre baseline</div>
+        <ul class="tips" style="margin-top:12px">
+          <li><strong>Production version:</strong> the same product shape trained on real completed-trip data — gradient-boosted regression on route, truck, load, day, season and fuel features, with backhaul probability from the return market and a calibrated prediction interval instead of this demo's fixed ± band.</li>
+          <li><strong>Why explain it:</strong> shippers and truck owners negotiate better when both sides see <em>why</em> a fare moved — distance, demand, urgency, empty return — instead of one opaque number.</li>
+          <li><strong>Limits:</strong> sample distances are rounded road approximations; tolls, loading labour, waiting time and permits are excluded; festival and disruption effects are illustrative multipliers, not measured ones.</li>
+        </ul>
+      </section>
+    </div>
+  </div>
+</main>
+
+<footer>
+  <p>Rule-based demo with labelled sample data — not a real fare quote and not affiliated with any logistics company.</p>
+  <p style="margin-top:6px">Built by <a href="https://yeasinahammed.com">Yeasin Ahammed</a> · <a href="https://github.com/MrProbeM">GitHub</a> · Part of AI Projects Week (13–19 December 2026)</p>
+</footer>
+
+<script>
+"use strict";
+/* ---------- Sample data (illustrative, labelled) ----------
+   Rounded road distances in km between major Bangladesh hubs.
+   Coefficients are hand-set demo values, NOT fitted to real fares. */
+var CITIES = ["Dhaka","Chattogram","Khulna","Rajshahi","Sylhet","Barishal","Rangpur","Cumilla","Narayanganj","Gazipur","Mymensingh","Bogura","Jashore","Cox's Bazar"];
+/* distance from Dhaka (sample, km) + a hub factor for non-Dhaka pairs */
+var FROM_DHAKA = {"Dhaka":0,"Chattogram":265,"Khulna":335,"Rajshahi":255,"Sylhet":245,"Barishal":180,"Rangpur":300,"Cumilla":100,"Narayanganj":20,"Gazipur":40,"Mymensingh":120,"Bogura":200,"Jashore":290,"Cox's Bazar":415};
+function distanceKm(a,b){
+  if(a===b) return 15; /* intra-city sample */
+  if(a==="Dhaka") return FROM_DHAKA[b];
+  if(b==="Dhaka") return FROM_DHAKA[a];
+  /* rough triangle approximation for non-Dhaka pairs (sample data) */
+  return Math.round(Math.abs(FROM_DHAKA[a]-FROM_DHAKA[b])*0.55 + Math.min(FROM_DHAKA[a],FROM_DHAKA[b])*0.75 + 40);
+}
+/* route demand bias: port / industrial corridors run hotter (sample) */
+var HUB_HEAT = {"Dhaka":14,"Chattogram":16,"Narayanganj":12,"Gazipur":12,"Khulna":8,"Cumilla":7,"Rajshahi":5,"Sylhet":5,"Bogura":5,"Jashore":4,"Mymensingh":4,"Rangpur":4,"Barishal":3,"Cox's Bazar":3};
+
+var TRUCKS = {
+  pickup:{label:"Pickup · 1.5 ton", capacity:1.5, base:1800, perKm:38, fuelShare:0.32},
+  small:{label:"Small truck · 3 ton", capacity:3, base:2600, perKm:52, fuelShare:0.34},
+  medium:{label:"Medium truck · 7 ton", capacity:7, base:4200, perKm:74, fuelShare:0.37},
+  large:{label:"Large truck · 15 ton", capacity:15, base:7500, perKm:112, fuelShare:0.41},
+  covered:{label:"Covered van · 7 ton", capacity:7, base:4800, perKm:84, fuelShare:0.37}
+};
+var SEASONS = {
+  normal:{label:"Normal period", demand:0, mult:1.00},
+  harvest:{label:"Harvest season", demand:16, mult:1.12},
+  eid:{label:"Before Eid", demand:26, mult:1.22},
+  monsoon:{label:"Monsoon / heavy rain", demand:8, mult:1.09},
+  strike:{label:"Transport disruption", demand:30, mult:1.30}
+};
+var URGENCY = {
+  planned:{label:"Planned (3+ days ahead)", mult:1.00},
+  tomorrow:{label:"Tomorrow", mult:1.07},
+  today:{label:"Today / urgent", mult:1.16}
+};
+var BACKHAUL = {
+  none:{label:"Returns empty", mult:1.00},
+  likely:{label:"Likely return load", mult:0.94},
+  confirmed:{label:"Confirmed return load", mult:0.88}
+};
+/* day-of-week demand shape, Sun..Sat (Bangladesh weekend Fri–Sat) */
+var DOW_DEMAND = [10,12,11,10,6,-14,-6];
+var DOW_NAMES = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+var FUEL_BASELINE = 109;
+
+var SAMPLES = [
+  {name:"Sample: Dhaka → Chattogram, 7t, normal", from:"Dhaka", to:"Chattogram", truck:"medium", load:5, fuel:109, season:"normal", backhaul:"likely", urgency:"planned"},
+  {name:"Sample: Dhaka → Rajshahi before Eid, urgent", from:"Dhaka", to:"Rajshahi", truck:"medium", load:6.5, fuel:115, season:"eid", backhaul:"none", urgency:"today"},
+  {name:"Sample: Khulna → Dhaka, harvest, backhaul", from:"Khulna", to:"Dhaka", truck:"large", load:13, fuel:109, season:"harvest", backhaul:"confirmed", urgency:"planned"},
+  {name:"Sample: Gazipur → Narayanganj pickup", from:"Gazipur", to:"Narayanganj", truck:"pickup", load:1.2, fuel:109, season:"normal", backhaul:"none", urgency:"tomorrow"}
+];
+
+function esc(s){return String(s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function taka(n){return "৳" + Math.round(n).toLocaleString("en-IN");}
+function clamp(n,lo,hi){return Math.max(lo,Math.min(hi,n));}
+
+/* deterministic small variation per route+date so the week has shape (sample model) */
+function jitter(seed){
+  var x = Math.sin(seed*127.1)*43758.5453;
+  return (x - Math.floor(x) - 0.5) * 10; /* -5..+5 */
+}
+function demandIndex(from,to,truckKey,seasonKey,date){
+  var base = 42 + (HUB_HEAT[from]||0)*0.6 + (HUB_HEAT[to]||0)*0.6;
+  var truckAdj = {pickup:4,small:3,medium:0,large:-3,covered:5}[truckKey]||0;
+  var seed = from.length*31 + to.length*17 + date.getDate()*7 + date.getMonth()*13;
+  return clamp(Math.round(base + DOW_DEMAND[date.getDay()] + SEASONS[seasonKey].demand + truckAdj + jitter(seed)), 5, 98);
+}
+function demandBand(idx){
+  if(idx>=75) return ["High demand","d-high"];
+  if(idx>=55) return ["Moderate demand","d-mid"];
+  return ["Low demand","d-low"];
+}
+
+var lastSummary = "";
+
+function compute(){
+  var from = document.getElementById("from").value;
+  var to = document.getElementById("to").value;
+  var truckKey = document.getElementById("truck").value;
+  var truck = TRUCKS[truckKey];
+  var load = parseFloat(document.getElementById("load").value);
+  var fuel = parseFloat(document.getElementById("fuel").value);
+  var seasonKey = document.getElementById("season").value;
+  var backhaulKey = document.getElementById("backhaul").value;
+  var urgencyKey = document.getElementById("urgency").value;
+  var dateVal = document.getElementById("date").value;
+  var date = dateVal ? new Date(dateVal+"T12:00:00") : new Date();
+
+  document.getElementById("load-out").textContent = load.toFixed(1) + " ton";
+  document.getElementById("fuel-out").textContent = "৳" + fuel + " / litre";
+
+  var km = distanceKm(from,to);
+  var demand = demandIndex(from,to,truckKey,seasonKey,date);
+  /* demand multiplier: 50 index = neutral, each point ≈ 0.35% */
+  var demandMult = 1 + (demand-50)*0.0035;
+
+  var rows = [];
+  var baseFare = truck.base + truck.perKm*km;
+  rows.push({label:"Base fare", why:truck.label+" · "+taka(truck.base)+" base + "+taka(truck.perKm)+"/km × "+km+" km (sample distance)", amt:baseFare});
+  var running = baseFare;
+
+  var utilisation = load/truck.capacity;
+  var loadMult = utilisation<=1 ? 0.92 + 0.08*utilisation : 1 + Math.min(0.35,(utilisation-1)*0.5);
+  var loadDelta = running*(loadMult-1); running += loadDelta;
+  rows.push({label:"Load factor", why:load.toFixed(1)+"t on "+truck.capacity+"t capacity ("+Math.round(utilisation*100)+"% full)"+(utilisation>1?" — over capacity, overload premium in this demo":""), amt:loadDelta});
+
+  var seasonDelta = running*(SEASONS[seasonKey].mult-1); running += seasonDelta;
+  if(seasonDelta) rows.push({label:"Season / event", why:SEASONS[seasonKey].label, amt:seasonDelta});
+
+  var demandDelta = running*(demandMult-1); running += demandDelta;
+  rows.push({label:"Demand adjustment", why:"Demand index "+demand+"/100 for this route, truck and date", amt:demandDelta});
+
+  var urgDelta = running*(URGENCY[urgencyKey].mult-1); running += urgDelta;
+  if(urgDelta) rows.push({label:"Urgency premium", why:URGENCY[urgencyKey].label, amt:urgDelta});
+
+  var backDelta = running*(BACKHAUL[backhaulKey].mult-1); running += backDelta;
+  if(backDelta) rows.push({label:"Backhaul discount", why:BACKHAUL[backhaulKey].label+" — empty return cost shared", amt:backDelta});
+
+  var fuelDelta = baseFare*truck.fuelShare*((fuel-FUEL_BASELINE)/FUEL_BASELINE);
+  running += fuelDelta;
+  if(Math.abs(fuelDelta)>=1) rows.push({label:"Fuel adjustment", why:"Diesel ৳"+fuel+"/L vs ৳"+FUEL_BASELINE+" baseline · fuel ≈ "+Math.round(truck.fuelShare*100)+"% of base fare", amt:fuelDelta});
+
+  var fare = Math.max(800, running);
+  var lo = fare*0.9, hi = fare*1.12;
+  var band = demandBand(demand);
+  var perKm = fare/km, perTonKm = fare/Math.max(0.1,load)/km;
+
+  var html = "";
+  html += '<div class="fare-box">';
+  html += '<div class="fare-route">'+esc(from)+' → '+esc(to)+' · '+km+' km (sample distance) · '+esc(truck.label)+'</div>';
+  html += '<div class="fare-num"><small>৳</small>'+Math.round(fare).toLocaleString("en-IN")+'</div>';
+  html += '<div class="fare-range">Likely range '+taka(lo)+' – '+taka(hi)+' (demo ± band, not a calibrated interval)</div>';
+  html += '<span class="demand-pill '+band[1]+'">'+band[0]+' · index '+demand+'/100</span>';
+  html += '</div>';
+  html += '<div class="stats">';
+  html += '<div class="stat"><b>'+taka(perKm)+'</b><span>per km</span></div>';
+  html += '<div class="stat"><b>'+taka(perTonKm)+'</b><span>per ton-km</span></div>';
+  html += '<div class="stat"><b>'+Math.round(utilisation*100)+'%</b><span>truck utilisation</span></div>';
+  html += '</div>';
+  if(utilisation>1) html += '<p class="hint" style="margin-top:12px;color:var(--neg);font-weight:700">Load exceeds this truck\'s capacity — in reality, split the load or take a bigger truck; overloading is unsafe and illegal.</p>';
+
+  html += '<h3 class="group">Why this fare? Factor-by-factor breakdown</h3>';
+  html += '<table class="breakdown">';
+  rows.forEach(function(r,i){
+    var amt = i===0 ? taka(r.amt) : (r.amt>=0?"+":"−")+taka(Math.abs(r.amt)).slice(0);
+    var cls = i===0 ? "" : (r.amt>0?"pos-amt":"neg-amt");
+    html += '<tr><td>'+esc(r.label)+'<div class="why">'+esc(r.why)+'</div></td><td class="amt '+cls+'">'+amt+'</td></tr>';
+  });
+  html += '<tr class="total"><td>Predicted fare</td><td class="amt">'+taka(fare)+'</td></tr>';
+  html += '</table>';
+
+  var tips = [];
+  if(demand>=75) tips.push("<strong>High demand:</strong> book early or shift to a lower-demand day in the outlook below — Friday usually runs cheapest in this model.");
+  if(demand<55) tips.push("<strong>Low demand:</strong> shippers can negotiate; owners may accept a backhaul-priced trip rather than return empty.");
+  if(backhaulKey==="none" && km>=150) tips.push("<strong>Empty return:</strong> a confirmed return load would cut this estimate by about 12% — the single biggest lever on long routes.");
+  if(urgencyKey!=="planned") tips.push("<strong>Urgency costs:</strong> booking 3+ days ahead removes the urgency premium entirely.");
+  if(utilisation<0.6) tips.push("<strong>Half-empty truck:</strong> at "+Math.round(utilisation*100)+"% utilisation a smaller truck or shared load likely beats this fare per ton.");
+  if(!tips.length) tips.push("Balanced trip: no single factor dominates. The breakdown above is the negotiation map for both sides.");
+  html += '<h3 class="group">What to do with this</h3><ul class="tips">'+tips.map(function(t){return "<li>"+t+"</li>";}).join("")+"</ul>";
+
+  document.getElementById("fare-area").innerHTML = html;
+
+  /* 7-day outlook */
+  var days = [], peak = -1, peakIdx = -1;
+  for(var i=0;i<7;i++){
+    var d = new Date(date); d.setDate(d.getDate()+i);
+    var idx = demandIndex(from,to,truckKey,seasonKey,d);
+    days.push({d:d, idx:idx});
+    if(idx>peak){peak=idx;peakIdx=i;}
+  }
+  var weekHtml = days.map(function(x,i){
+    return '<div class="day'+(i===peakIdx?" peak":"")+(i===0?" sel":"")+'">'+
+      '<div class="bar-wrap"><div class="bar" style="height:'+x.idx+'%"></div></div>'+
+      '<div class="dname">'+DOW_NAMES[x.d.getDay()]+'</div>'+
+      '<div class="dval">'+x.d.getDate()+'/'+(x.d.getMonth()+1)+' · '+x.idx+'</div></div>';
+  }).join("");
+  document.getElementById("week").innerHTML = weekHtml;
+  var cheapest = days.reduce(function(a,b){return b.idx<a.idx?b:a;});
+  document.getElementById("week-note").innerHTML =
+    '<p class="hint" style="margin-top:12px">Peak: <strong>'+DOW_NAMES[days[peakIdx].d.getDay()]+' '+days[peakIdx].d.getDate()+'/'+(days[peakIdx].d.getMonth()+1)+'</strong> (index '+peak+'). '+
+    'Cheapest-looking day: <strong>'+DOW_NAMES[cheapest.d.getDay()]+' '+cheapest.d.getDate()+'/'+(cheapest.d.getMonth()+1)+'</strong> (index '+cheapest.idx+'). '+
+    'Weekend (Fri–Sat) demand dips in this sample model.</p>';
+
+  lastSummary = "Truck fare estimate (demo, sample data): "+from+" → "+to+" ("+km+" km), "+truck.label+", "+load.toFixed(1)+"t — "+taka(fare)+" (range "+taka(lo)+"–"+taka(hi)+"), demand index "+demand+"/100. Rule-based demo by Yeasin Ahammed — not a real fare quote.";
+}
+
+/* ---------- wiring ---------- */
+var fromSel = document.getElementById("from"), toSel = document.getElementById("to");
+CITIES.forEach(function(c){
+  fromSel.add(new Option(c,c)); toSel.add(new Option(c,c));
+});
+fromSel.value = "Dhaka"; toSel.value = "Chattogram";
+var today = new Date();
+document.getElementById("date").value = today.toISOString().slice(0,10);
+
+var samplesEl = document.getElementById("samples");
+SAMPLES.forEach(function(s){
+  var btn = document.createElement("button");
+  btn.className = "chip"; btn.type = "button"; btn.textContent = s.name;
+  btn.addEventListener("click", function(){
+    samplesEl.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active");});
+    btn.classList.add("active");
+    fromSel.value = s.from; toSel.value = s.to;
+    document.getElementById("truck").value = s.truck;
+    document.getElementById("load").value = s.load;
+    document.getElementById("fuel").value = s.fuel;
+    document.getElementById("season").value = s.season;
+    document.getElementById("backhaul").value = s.backhaul;
+    document.getElementById("urgency").value = s.urgency;
+    compute();
+  });
+  samplesEl.appendChild(btn);
+});
+["from","to","truck","date","load","fuel","season","backhaul","urgency"].forEach(function(id){
+  document.getElementById(id).addEventListener("input", function(){
+    samplesEl.querySelectorAll(".chip").forEach(function(c){c.classList.remove("active");});
+    compute();
+  });
+});
+document.getElementById("swap").addEventListener("click", function(){
+  var t = fromSel.value; fromSel.value = toSel.value; toSel.value = t; compute();
+});
+document.getElementById("copy").addEventListener("click", function(){
+  var btn = this;
+  if(navigator.clipboard && lastSummary){
+    navigator.clipboard.writeText(lastSummary).then(function(){
+      btn.textContent = "Copied ✓";
+      setTimeout(function(){btn.textContent = "Copy estimate summary";}, 1800);
+    });
+  }
+});
+samplesEl.querySelector(".chip").click();
+</script>
+</body>
+</html>
